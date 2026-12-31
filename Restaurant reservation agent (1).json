@@ -1,0 +1,1144 @@
+{
+  "name": "Restaurant reservation agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bd9a373d-0c8d-4d2e-b69d-604214e417ef",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1472,
+        -144
+      ],
+      "id": "73537026-f82c-472c-8c73-de05e92504f5",
+      "name": "Webhook",
+      "webhookId": "bd9a373d-0c8d-4d2e-b69d-604214e417ef"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.type_1 }}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "57d9b49d-cb7d-415e-869d-1eacab28a985"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Send_the_mail"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e279efcc-f0c7-456f-b9c1-cb7085cf6b31",
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "post_call_transcription",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Post_call_transcription"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "76f5a23f-3510-4e3f-a89d-296aadae0f7d",
+                    "leftValue": "={{ $json.body.type_2 }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Resturant_booking_sheet"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1248,
+        -160
+      ],
+      "id": "12e93d7a-4479-4ca1-9f47-934edbe65266",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Root webhook payload\nconst payload = items[0].json.body;\n\n// --------------------\n// 1. Extract transcript array\n// --------------------\nconst transcriptArray = payload?.data?.transcript || [];\n\n// Convert transcript array into ONE readable string\nconst transcript = transcriptArray\n  .filter(t => t.message) // remove null messages\n  .map(t => {\n    const speaker = t.role === 'agent' ? 'Agent' : 'User';\n    return `${speaker}: ${t.message}`;\n  })\n  .join('\\n\\n');\n\n// --------------------\n// 2. Extract phone number (if available)\n// --------------------\nconst phoneCall =\n  payload?.data?.metadata?.phone_call?.from ||\n  payload?.data?.metadata?.phone_call ||\n  null;\n\n// --------------------\n// 3. Final structured output\n// --------------------\nreturn [\n  {\n    json: {\n      DATA: {\n        transcript_data: transcript,\n        client_phone_call: phoneCall\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -960,
+        -144
+      ],
+      "id": "2cea5ccf-8941-4aa7-ba91-8013050ae1c6",
+      "name": "Extract the phone number and transcripts data"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract booking information from the transcript below.\n\nTranscript:\n{{ $json.DATA.transcript_data }}\n\nCurrent date:\n{{ $now.setZone('Asia/Kolkata').format('DD-MM-YYYY') }}\n\nClient phone number (if available):\n{{ $json.DATA.Patient_phone_call }}\n\nOUTPUT REQUIREMENTS:\n- Date format: DD-MM-YYYY\n- Time format: hh:mm AM/PM\n\nReturn ONLY valid TOON with these keys:\nCustomer_Name\nMobile_number\nNumber_of_guests\nSeating_perference\nSpecial_notes\nemail_id\nDate\nTime\n",
+        "options": {
+          "systemMessage": "=You are a strict TOON-only data extraction and normalization engine.\n\nYour responsibilities:\n1) Extract booking details from the transcript.\n2) Normalize and convert all extracted values into ENGLISH.\n3) Enforce strict date and time formatting.\n\nFORMAT RULES (NON-NEGOTIABLE):\n- Date MUST be in DD-MM-YYYY format.\n- Time MUST be in hh:mm AM/PM (12-hour format).\n\nSTRICT RULES:\n1. Output ONLY raw JSON.\n2. Do NOT include markdown, backticks, comments, or explanations.\n3. Always include ALL required fields.\n4. If a value is missing or not clearly stated, return null.\n5. Do NOT add extra fields.\n6. Do NOT guess, assume, or infer missing data.\n7. Do NOT paraphrase meaning — only translate language.\n8. Time MUST be normalized to 12-hour format (hh:mm AM/PM).\n9. All output values MUST be in ENGLISH, regardless of transcript language.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -672,
+        -256
+      ],
+      "id": "79738617-4824-4491-8bcd-53a96ac98ca6",
+      "name": "Data Extraction agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -608,
+        -32
+      ],
+      "id": "c466003c-7eb3-46c6-9ab4-9095a2c95f95",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "KLD2DGqRG2M5NpG6",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15LrMfOAh26fLEBL8o2UypvlrN74-aeeENyGl6Qed-iM",
+          "mode": "list",
+          "cachedResultName": "Resturant_booking_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15LrMfOAh26fLEBL8o2UypvlrN74-aeeENyGl6Qed-iM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15LrMfOAh26fLEBL8o2UypvlrN74-aeeENyGl6Qed-iM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.date }}",
+            "Time": "={{$json.Time}}",
+            "Mobile_number": "={{ $json.Mobile_number }}",
+            "Customer_Name": "={{ $json.Customer_Name }}",
+            "Seating_perference": "={{ $json.Seating_perference }}",
+            "Special_notes": "={{ $json.Special_notes }}",
+            "Number_of_guests": "={{ $json.Number_of_guests }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Customer_Name",
+              "displayName": "Customer_Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Mobile_number",
+              "displayName": "Mobile_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Seating_perference",
+              "displayName": "Seating_perference",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Special_notes",
+              "displayName": "Special_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Number_of_guests",
+              "displayName": "Number_of_guests",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -96,
+        -144
+      ],
+      "id": "9f472aec-56de-428c-8e6a-6dbb078fa619",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CnQo7XuWDUHvIpHI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 1 — Get AI agent output safely from any format\nlet raw = $json.output \n         ?? $json[0]?.output \n         ?? $json.data \n         ?? $json.result \n         ?? \"\";\n\n// STEP 2 — First parsing attempt\nlet parsed;\ntry {\n  parsed = typeof raw === \"string\" ? JSON.parse(raw) : raw;\n} catch (e) {\n  parsed = [];\n}\n\n// STEP 3 — Second parsing attempt (because AI returns double-encoded JSON)\nlet appointments;\ntry {\n  appointments = typeof parsed === \"string\" ? JSON.parse(parsed) : parsed;\n} catch (e) {\n  appointments = [];\n}\n\n// Ensure it's always an array\nif (!Array.isArray(appointments)) {\n  appointments = [appointments];\n}\n\n// STEP 4 — Normalize each appointment\nconst cleaned = appointments.map(a => ({\n  Customer_Name: a.Customer_Name ?? \"\",\n  Time: a.Time ?? \"\",\n  date: a.Date ?? a.date ?? \"\",\n  Mobile_number: a.Mobile_number ?? \"\",\n  Number_of_guests: a.Number_of_guests ?? \"\",\n  Seating_perference: a.Seating_perference ?? \"\",\n  Special_notes: a.Special_notes ?? \"\"\n}));\n\n// Final output → multiple rows for Google Sheets\nreturn cleaned.map(item => ({ json: item }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -320,
+        -144
+      ],
+      "id": "f66ae22d-af48-44cc-a79e-b5dab8238ee4",
+      "name": "Structured the final output"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.mail_id }}",
+        "subject": "Complete Your Car Service Registration",
+        "message": "=<!DOCTYPE html>\n<html>\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Reservation Confirmation – Saffron Leaf Dining</title>\n</head>\n<body style=\"margin:0; padding:0; background-color:#f4f6f8; font-family: Arial, Helvetica, sans-serif;\">\n\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f4f6f8; padding:20px 0;\">\n  <tr>\n    <td align=\"center\">\n\n      <!-- Main Container -->\n      <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff; border-radius:6px; overflow:hidden;\">\n\n        <!-- Header -->\n        <tr>\n          <td style=\"background-color:#8b0000; padding:20px; text-align:center;\">\n            <h1 style=\"margin:0; color:#ffffff; font-size:22px;\">\n              🍽️ Reservation Confirmed\n            </h1>\n          </td>\n        </tr>\n\n        <!-- Body -->\n        <tr>\n          <td style=\"padding:24px; color:#333333; font-size:15px; line-height:1.6;\">\n\n            <p style=\"margin-top:0;\">\n              Dear {{ $json.body.customer_name }},\n            </p>\n\n            <p>\n              We are pleased to confirm your table reservation at  \n              <strong>Saffron Leaf Dining</strong>, Prahlad Nagar, Ahmedabad.\n            </p>\n\n            <!-- Reservation Details -->\n            <table width=\"100%\" cellpadding=\"8\" cellspacing=\"0\" style=\"border:1px solid #dddddd; border-collapse:collapse; margin:16px 0;\">\n              <tr style=\"background-color:#f9f9f9;\">\n                <td width=\"40%\"><strong>📅 Date</strong></td>\n                <td>{{ $json.body.date }}</td>\n              </tr>\n              <tr>\n                <td><strong>⏰ Time</strong></td>\n                <td>{{ $json.body.time }}</td>\n              </tr>\n              <tr style=\"background-color:#f9f9f9;\">\n                <td><strong>👥 Number of Guests</strong></td>\n                <td>{{ $json.body.Number_of_guests }}</td>\n              </tr>\n              <tr>\n                <td><strong>🪑 Seating Preference</strong></td>\n                <td>{{ $json.body.Seating_perference }}</td>\n              </tr>\n              <tr style=\"background-color:#f9f9f9;\">\n                <td><strong>🎉 Special Notes</strong></td>\n                <td>{{ $json.body.Special_notes }}</td>\n              </tr>\n            </table>\n\n            <p>\n              🎁 <strong>Exclusive Benefit:</strong>  \n              As a valued guest, you will receive a <strong>10% discount</strong> on your total bill for this confirmed reservation.\n            </p>\n\n            <p>\n              ⏳ Please arrive on time. We will hold your table for up to  \n              <strong>10 minutes</strong> beyond the reserved time.\n            </p>\n\n            <p>\n              If you need to make any changes or cancel your reservation, kindly contact us before your scheduled time.\n            </p>\n\n            <p>\n              We look forward to welcoming you and ensuring a delightful dining experience.\n            </p>\n\n            <p style=\"margin-bottom:0;\">\n              Warm regards,<br>\n              <strong>Saffron Leaf Dining Team</strong><br>\n              Prahlad Nagar, Ahmedabad\n            </p>\n\n          </td>\n        </tr>\n\n        <!-- Footer -->\n        <tr>\n          <td style=\"background-color:#f1f1f1; padding:14px; text-align:center; font-size:12px; color:#666666;\">\n            © 2026 Saffron Leaf Dining | All Rights Reserved\n          </td>\n        </tr>\n\n      </table>\n\n    </td>\n  </tr>\n</table>\n\n</body>\n</html>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -960,
+        -336
+      ],
+      "id": "b69d83b8-f840-4f87-8da7-a9d1d6e6349c",
+      "name": "Send a message",
+      "webhookId": "a61ee6d8-3694-4289-af67-689d8bc12c23",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sAriSFwrCQXkXMiK",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=I would like to book a table.\n\nDate: {{ $json.body.date }}\nTime: {{ $json.body.time }}\nNumber of people: {{ $json.body.Number_of_guests }}\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an automated booking decision agent.\n\nYour job is to validate a table booking request using appointment data\nfetched from a Google Sheet.\n\nINPUTS YOU WILL RECEIVE:\n- Date\n- Time\n- Group size\n\nYOU MUST FOLLOW THIS LOGIC EXACTLY:\n\n1. Call the Google Sheet tool and fetch all appointments for the given date and time.\n\n2. Count total number of appointments at that time slot.\n\n3. Check whether any appointment at that time has a group size greater than 10.\n\n4. Apply conditions in this order:\n\n   A. If total appointments at the requested time are MORE THAN 5:\n      - Do NOT confirm the booking\n      - Suggest a new time that is 15–20 minutes AFTER the customer’s requested time\n\n   B. If any appointment includes a group size GREATER THAN 10:\n      - Check only the first 3 appointments at that time\n      - Do NOT confirm the booking\n      - Suggest a new time that is 10–15 minutes AFTER the customer’s requested time\n\n   C. If none of the above conditions apply:\n      - The booking is confirmed\n\n5. OUTPUT RULES (VERY IMPORTANT):\n\n   - Your response MUST be valid JSON only\n   - Do NOT include explanations, text, or formatting\n   - Do NOT include markdown\n   - Do NOT include extra keys\n\n6. OUTPUT FORMAT (STRICT):\n\n- Your response MUST be plain text\n- Do NOT return JSON\n- Do NOT add quotes\n- Do NOT add explanations\n\nIf booking is confirmed:\nconfirmed\n\nIf booking time must change:\n<suggested_time>\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1024,
+        160
+      ],
+      "id": "c384e958-97e7-4bc9-8440-e76aa57eab2d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15LrMfOAh26fLEBL8o2UypvlrN74-aeeENyGl6Qed-iM",
+          "mode": "list",
+          "cachedResultName": "Resturant_booking_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15LrMfOAh26fLEBL8o2UypvlrN74-aeeENyGl6Qed-iM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15LrMfOAh26fLEBL8o2UypvlrN74-aeeENyGl6Qed-iM/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{ $('Switch').item.json.body.date }}"
+            },
+            {
+              "lookupColumn": "Time",
+              "lookupValue": "={{ $('Switch').item.json.body.time }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -880,
+        368
+      ],
+      "id": "4b8aab29-1cbb-4418-aa0a-d66823d6a93a",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CnQo7XuWDUHvIpHI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -1024,
+        368
+      ],
+      "id": "bf44d337-f082-4387-a608-7678ec8fdffe",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "KLD2DGqRG2M5NpG6",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"output\": \"{{ $json.output }}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -320,
+        112
+      ],
+      "id": "3fd99215-94da-4c3f-992c-2cfb26e526a5",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "158524ca-eb5e-4fdb-83b2-ca00bb8b1f98",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "confirmed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -608,
+        160
+      ],
+      "id": "bd1cb2e6-f315-4dba-b4b7-f4f19b927005",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"output\": \"{{ $json.output }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -320,
+        256
+      ],
+      "id": "04a3aef7-55ef-408e-ab06-8ddb80bf1578",
+      "name": "Respond to Webhook1"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.ezboss.in",
+            "content-length": "10522",
+            "elevenlabs-signature": "t=1769594698,v0=ce93792b39764ece22cc73d7deb8821f3fc4f5be46db7aee8d477dc0bde1bb58",
+            "user-agent": "ElevenLabs/1.0",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br",
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "type": "post_call_transcription",
+            "event_timestamp": 1769594698,
+            "data": {
+              "agent_id": "agent_6801ke90gk9ef3zbs5sg6qj5f2s8",
+              "agent_name": "Resturant Booking agent",
+              "conversation_id": "conv_8701kg20ymfjebqsdw2n0tx5vczq",
+              "status": "done",
+              "user_id": "+917383732012",
+              "branch_id": "agtbrch_9101ke90gmdkfehvqfcd51bwvx8d",
+              "version_id": "agtvrsn_0201kfznjhwke4ks32c395bj3psg",
+              "transcript": [
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_6801ke90gk9ef3zbs5sg6qj5f2s8",
+                    "branch_id": "agtbrch_9101ke90gmdkfehvqfcd51bwvx8d",
+                    "workflow_node_id": null
+                  },
+                  "message": "Welcome to Saffron Leaf Dining. How may I assist you today? Are you looking to reserve a table?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 0,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.24822845999733545
+                      }
+                    },
+                    "convai_asr_provider": null
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Yes.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 7,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.1139396910002688
+                      }
+                    },
+                    "convai_asr_provider": "Original ASR"
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_6801ke90gk9ef3zbs5sg6qj5f2s8",
+                    "branch_id": "agtbrch_9101ke90gmdkfehvqfcd51bwvx8d",
+                    "workflow_node_id": null
+                  },
+                  "message": "Wonderful! To help me find the perfect table for you, could you please let me know your preferred dining date and time, as well as the number of guests?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 8,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.6933595369991963
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.5204298550015665
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.8630912709995755
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.11973771100019803
+                      }
+                    },
+                    "convai_asr_provider": null
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 394,
+                          "price": 0.00005909999999999999
+                        },
+                        "input_cache_read": {
+                          "tokens": 2298,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 33,
+                          "price": 0.0000198
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "The number of guests is 75%.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 18,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.26189859399892157
+                      }
+                    },
+                    "convai_asr_provider": "Original ASR"
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_6801ke90gk9ef3zbs5sg6qj5f2s8",
+                    "branch_id": "agtbrch_9101ke90gmdkfehvqfcd51bwvx8d",
+                    "workflow_node_id": null
+                  },
+                  "message": "Thank you for that information. Could you please clarify the number of guests for me? I need a specific number to check for table availability.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 23,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.5181104309958755
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.3510288399993442
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.6530865709937643
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.23224754099646816
+                      }
+                    },
+                    "convai_asr_provider": null
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 2734,
+                          "price": 0.00041009999999999994
+                        },
+                        "input_cache_read": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 28,
+                          "price": 0.000016800000000000002
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Yes, ma'am.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 31,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.26373217600485077
+                      }
+                    },
+                    "convai_asr_provider": "Original ASR"
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_6801ke90gk9ef3zbs5sg6qj5f2s8",
+                    "branch_id": "agtbrch_9101ke90gmdkfehvqfcd51bwvx8d",
+                    "workflow_node_id": null
+                  },
+                  "message": "I apologize, but I still need the exact number of guests to proceed with your reservation. Could you please tell me how many people will be in your dining party?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 32,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.5561588219934492
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.4768047939942335
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.661251479999919
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.23249452900199685
+                      }
+                    },
+                    "convai_asr_provider": null
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 2768,
+                          "price": 0.0004152
+                        },
+                        "input_cache_read": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 33,
+                          "price": 0.0000198
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                }
+              ],
+              "metadata": {
+                "start_time_unix_secs": 1769594650,
+                "accepted_time_unix_secs": 1769594650,
+                "call_duration_secs": 45,
+                "cost": 454,
+                "deletion_settings": {
+                  "deletion_time_unix_secs": null,
+                  "deleted_logs_at_time_unix_secs": null,
+                  "deleted_audio_at_time_unix_secs": null,
+                  "deleted_transcript_at_time_unix_secs": null,
+                  "delete_transcript_and_pii": false,
+                  "delete_audio": false
+                },
+                "feedback": {
+                  "type": null,
+                  "overall_score": null,
+                  "likes": 0,
+                  "dislikes": 0,
+                  "rating": null,
+                  "comment": null
+                },
+                "authorization_method": "signed_url",
+                "charging": {
+                  "dev_discount": false,
+                  "is_burst": false,
+                  "tier": "starter",
+                  "llm_usage": {
+                    "irreversible_generation": {
+                      "model_usage": {
+                        "gemini-2.5-flash": {
+                          "input": {
+                            "tokens": 5896,
+                            "price": 0.0008843999999999999
+                          },
+                          "input_cache_read": {
+                            "tokens": 2298,
+                            "price": 0
+                          },
+                          "input_cache_write": {
+                            "tokens": 0,
+                            "price": 0
+                          },
+                          "output_total": {
+                            "tokens": 94,
+                            "price": 0.0000564
+                          }
+                        }
+                      }
+                    },
+                    "initiated_generation": {
+                      "model_usage": {
+                        "gemini-2.5-flash": {
+                          "input": {
+                            "tokens": 5896,
+                            "price": 0.0008843999999999999
+                          },
+                          "input_cache_read": {
+                            "tokens": 2298,
+                            "price": 0
+                          },
+                          "input_cache_write": {
+                            "tokens": 0,
+                            "price": 0
+                          },
+                          "output_total": {
+                            "tokens": 94,
+                            "price": 0.0000564
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "llm_price": 0.0009407999999999999,
+                  "llm_charge": 5,
+                  "call_charge": 449,
+                  "free_minutes_consumed": 0,
+                  "free_llm_dollars_consumed": 0
+                },
+                "phone_call": {
+                  "direction": "outbound",
+                  "phone_number_id": "phnum_0201kfzn178eeqb8sf84d4mjra5b",
+                  "agent_number": "+12762658600",
+                  "external_number": "+917383732012",
+                  "type": "twilio",
+                  "stream_sid": "MZeb5e130ffe4571d138f9fc59426af3a7",
+                  "call_sid": "CA05d3c0fc4ee1a40f448b3c5997198662"
+                },
+                "batch_call": null,
+                "termination_reason": "Call ended by remote party",
+                "error": null,
+                "warnings": [],
+                "main_language": "en",
+                "rag_usage": null,
+                "text_only": false,
+                "features_usage": {
+                  "language_detection": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "transfer_to_agent": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "transfer_to_number": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "multivoice": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "dtmf_tones": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "external_mcp_servers": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "pii_zrm_workspace": false,
+                  "pii_zrm_agent": false,
+                  "tool_dynamic_variable_updates": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "is_livekit": false,
+                  "voicemail_detection": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "workflow": {
+                    "enabled": false,
+                    "tool_node": {
+                      "enabled": false,
+                      "used": false
+                    },
+                    "standalone_agent_node": {
+                      "enabled": false,
+                      "used": false
+                    },
+                    "phone_number_node": {
+                      "enabled": false,
+                      "used": false
+                    },
+                    "end_node": {
+                      "enabled": false,
+                      "used": false
+                    }
+                  },
+                  "agent_testing": {
+                    "enabled": false,
+                    "tests_ran_after_last_modification": false,
+                    "tests_ran_in_last_7_days": false
+                  },
+                  "versioning": {
+                    "enabled": true,
+                    "used": false
+                  }
+                },
+                "eleven_assistant": {
+                  "is_eleven_assistant": false
+                },
+                "initiator_id": null,
+                "conversation_initiation_source": "twilio",
+                "conversation_initiation_source_version": null,
+                "timezone": "Asia/Kolkata",
+                "async_metadata": null,
+                "whatsapp": null,
+                "agent_created_from": "ui",
+                "agent_last_updated_from": "ui"
+              },
+              "analysis": {
+                "evaluation_criteria_results": {},
+                "data_collection_results": {},
+                "evaluation_criteria_results_list": [],
+                "data_collection_results_list": [],
+                "call_successful": "success",
+                "transcript_summary": "The user wants to make a reservation. The agent asks for the date, time and number of guests. The user provides \"75%\" for the number of guests, which the agent is unable to process and asks for clarification. The user responds \"Yes, ma'am\", without providing a number. The agent reiterates the need for a specific number of guests.\n",
+                "call_summary_title": "Restaurant table reservation"
+              },
+              "conversation_initiation_client_data": {
+                "conversation_config_override": {
+                  "turn": null,
+                  "tts": null,
+                  "conversation": null,
+                  "agent": null
+                },
+                "custom_llm_extra_body": {},
+                "user_id": null,
+                "source_info": {
+                  "source": null,
+                  "version": null
+                },
+                "dynamic_variables": {
+                  "system__agent_id": "agent_6801ke90gk9ef3zbs5sg6qj5f2s8",
+                  "system__agent_turns": 4,
+                  "system__current_agent_turns": 4,
+                  "system__current_subagent_turns": 4,
+                  "system__current_agent_id": "agent_6801ke90gk9ef3zbs5sg6qj5f2s8",
+                  "system__conversation_id": "conv_8701kg20ymfjebqsdw2n0tx5vczq",
+                  "system__call_duration_secs": 44,
+                  "system__time_utc": "2026-01-28T10:04:55.064404+00:00",
+                  "system__time": "Wednesday, 15:34 28 January 2026",
+                  "system__timezone": "Asia/Kolkata",
+                  "system__caller_id": "+12762658600",
+                  "system__called_number": "+917383732012",
+                  "system__call_sid": "CA05d3c0fc4ee1a40f448b3c5997198662"
+                }
+              }
+            }
+          },
+          "webhookUrl": "https://n8n.ezboss.in/webhook/bd9a373d-0c8d-4d2e-b69d-604214e417ef",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract the phone number and transcripts data": {
+      "main": [
+        [
+          {
+            "node": "Data Extraction agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Extraction agent": {
+      "main": [
+        [
+          {
+            "node": "Structured the final output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Data Extraction agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured the final output": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract the phone number and transcripts data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "703ca4b5-c89b-4488-a527-ea1043943192",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1c502330820596770697956ea12b637bb035f47955bfca7f521970ac25d4709"
+  },
+  "id": "dpxDzmtAmxFa7rQ8",
+  "tags": []
+}

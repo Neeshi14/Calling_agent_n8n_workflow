@@ -1,0 +1,875 @@
+{
+  "name": "Dental Industry calling agent",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15hQ8FH_VcUYJH4Xi8RZ536NE5HYlTh7n-F7gFtKoF4A",
+          "mode": "list",
+          "cachedResultName": "Check_doctor_appointment_schedule",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15hQ8FH_VcUYJH4Xi8RZ536NE5HYlTh7n-F7gFtKoF4A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15hQ8FH_VcUYJH4Xi8RZ536NE5HYlTh7n-F7gFtKoF4A/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Doctor name",
+              "lookupValue": "={{ $json.body.doctor_name }}"
+            },
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{ $json.body.date }}"
+            },
+            {
+              "lookupColumn": "Time",
+              "lookupValue": "={{ $json.body.time }}"
+            },
+            {
+              "lookupColumn": "Emergancy case (yes or No)",
+              "lookupValue": "={{ $json.body.emergency_case }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -592,
+        -400
+      ],
+      "id": "a89af2de-9784-4136-bd48-6a0dbf1d5a9a",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CnQo7XuWDUHvIpHI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all input items\nconst items = $input.all();\n\n// Keep only rows that actually contain data\nconst validRows = items.filter(item => {\n  return Object.keys(item.json || {}).length > 0;\n});\n\nreturn [{\n  json: {\n    allRows: validRows,\n    totalRows: validRows.length\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -352,
+        -400
+      ],
+      "id": "89bbf3c0-9a12-4c99-bc82-c9f73ab1b34b",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a6a5371b-0759-43a3-84a6-0cec32813caf",
+              "leftValue": "={{ $json.totalRows }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -160,
+        -400
+      ],
+      "id": "953f3294-409d-4c67-9137-5989dfa3875d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"available\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        -576
+      ],
+      "id": "c0cba141-43d1-4021-adb1-d91b020235b2",
+      "name": "Positive Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"available\": false,\n  \"reason\": \"Slot already booked\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        -240
+      ],
+      "id": "e2626c5b-142b-4e6d-8c94-dbc984dfc2b3",
+      "name": "Negative Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Root webhook payload\nconst payload = items[0].json.body;\n\n// --------------------\n// 1. Extract transcript array\n// --------------------\nconst transcriptArray = payload?.data?.transcript || [];\n\n// Convert transcript array into ONE readable string\nconst transcript = transcriptArray\n  .filter(t => t.message) // remove null messages\n  .map(t => {\n    const speaker = t.role === 'agent' ? 'Agent' : 'User';\n    return `${speaker}: ${t.message}`;\n  })\n  .join('\\n\\n');\n\n// --------------------\n// 2. Extract phone number (if available)\n// --------------------\nconst phoneCall =\n  payload?.data?.metadata?.phone_call?.from ||\n  payload?.data?.metadata?.phone_call ||\n  null;\n\n// --------------------\n// 3. Final structured output\n// --------------------\nreturn [\n  {\n    json: {\n      DATA: {\n        transcript_data: transcript,\n        client_phone_call: phoneCall\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        -16
+      ],
+      "id": "2a24b5f4-c76e-441a-a09e-dcc8693b31a3",
+      "name": "Extract the phone number and transcripts data"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract booking information from the transcript below.\n\nTranscript:\n{{ $json.DATA.transcript_data }}\n\nCurrent date:\n{{ $now }}\n\nClient phone number (if available):\n{{ $json.DATA.Patient_phone_call }}\n\nOUTPUT REQUIREMENTS:\n- Date format: YYYY-MM-DD\n- Time format: hh:mm AM/PM\n\nReturn ONLY valid JSON with these keys:\nPatient_Name\nDoctor_Name\nDate\nTime\nReason_for_visit\nphone_number\nEmergency_case\n",
+        "options": {
+          "systemMessage": "=You are a strict JSON-only data extraction and normalization engine.\n\nYour responsibilities:\n1) Extract booking details from the transcript.\n2) Normalize and convert all extracted values into ENGLISH.\n3) Enforce strict date and time formatting.\n\nFORMAT RULES (NON-NEGOTIABLE):\n- Date MUST be in YYYY-MM-DD format.\n- Time MUST be in hh:mm AM/PM (12-hour format).\n\nSTRICT RULES:\n1. Output ONLY raw JSON.\n2. Do NOT include markdown, backticks, comments, or explanations.\n3. Always include ALL required fields.\n4. If a value is missing or not clearly stated, return null.\n5. Do NOT add extra fields.\n6. Do NOT guess, assume, or infer missing data.\n7. Do NOT paraphrase meaning — only translate language.\n8. Time MUST be normalized to 12-hour format (hh:mm AM/PM).\n9. Emergency_case MUST be either \"Yes\", \"No\", or null.\n10. All output values MUST be in ENGLISH, regardless of transcript language.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -384,
+        -16
+      ],
+      "id": "7f4f73aa-27aa-4ef0-b5ab-6dce13a8b708",
+      "name": "Data Extraction agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -416,
+        240
+      ],
+      "id": "4252626d-5590-470e-beb3-e778e006d043",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "KLD2DGqRG2M5NpG6",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15hQ8FH_VcUYJH4Xi8RZ536NE5HYlTh7n-F7gFtKoF4A",
+          "mode": "list",
+          "cachedResultName": "Check_doctor_appointment_schedule",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15hQ8FH_VcUYJH4Xi8RZ536NE5HYlTh7n-F7gFtKoF4A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzwFuizU-r3tFot9fb9c64YQD7RKX9sTGHr9m0LJLK8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.date }}",
+            "Patient Name": "={{ $json.Patient_Name}}",
+            "Doctor name": "={{ $json.Doctor_Name}}",
+            "Time": "={{$json.Time}}",
+            "Reason for visit": "={{ $json.Reason_for_visit }}",
+            "Emergancy case (yes or No)": "={{ $json.Emergancy_case }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Patient Name",
+              "displayName": "Patient Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Doctor name",
+              "displayName": "Doctor name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Reason for visit",
+              "displayName": "Reason for visit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Emergancy case (yes or No)",
+              "displayName": "Emergancy case (yes or No)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        -16
+      ],
+      "id": "b88f6f52-52ff-48df-9bf9-a9549bf308e6",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CnQo7XuWDUHvIpHI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 1 — Get AI agent output safely from any format\nlet raw = $json.output \n         ?? $json[0]?.output \n         ?? $json.data \n         ?? $json.result \n         ?? \"\";\n\n// STEP 2 — First parsing attempt\nlet parsed;\ntry {\n  parsed = typeof raw === \"string\" ? JSON.parse(raw) : raw;\n} catch (e) {\n  parsed = [];\n}\n\n// STEP 3 — Second parsing attempt (because AI returns double-encoded JSON)\nlet appointments;\ntry {\n  appointments = typeof parsed === \"string\" ? JSON.parse(parsed) : parsed;\n} catch (e) {\n  appointments = [];\n}\n\n// Ensure it's always an array\nif (!Array.isArray(appointments)) {\n  appointments = [appointments];\n}\n\n// STEP 4 — Normalize each appointment\nconst cleaned = appointments.map(a => ({\n  Patient_Name: a.Patient_Name ?? \"\",\n  Doctor_Name: a.Doctor_Name ?? \"\",\n  Time: a.Time ?? \"\",\n  date: a.Date ?? a.date ?? \"\",\n  Reason_for_visit: a.Reason_for_visit ?? \"\",\n  phone_number: a.phone_number ?? \"\",\n  Emergancy_case: a.Emergency_case ?? \"\"\n}));\n\n// Final output → multiple rows for Google Sheets\nreturn cleaned.map(item => ({ json: item }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -48,
+        -16
+      ],
+      "id": "4321b1cc-704b-4261-ada1-8c7bf7bcd7c1",
+      "name": "Structured the final output"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "6f518b4f-d793-4eb5-b696-9674d0bd569f",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1888,
+        -176
+      ],
+      "id": "706593e5-033a-4a5e-a0b6-736fd36e9cf9",
+      "name": "Webhook1",
+      "webhookId": "6f518b4f-d793-4eb5-b696-9674d0bd569f"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "ea59d2f0-3a63-4af9-882e-ce0d72b46dde",
+                    "leftValue": "={{ $json.body.type_of_date }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Date_resolution_tool"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "aab1fa5e-475a-423a-ba6b-e9b8e2e311b5",
+                    "leftValue": "={{ $json.body.check_the_avaliablity_of_book_appointment }}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "check the avaliablity of book appointment"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "post_call_transcription",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "8009a21a-10ad-4762-9837-34ffbd16e926"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Post call transcription"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "8180750c-6638-4e25-8772-84824359142f",
+                    "leftValue": "={{ $json.body.check_current_availability }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "check current availability"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1504,
+        -208
+      ],
+      "id": "528651f5-1111-4e16-80c8-eed70a8f8408",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Convert the following user_date_text into a valid date.\n\nInput:\n\n{{ $json.body.user_date_text }}\n\ncurrent time and date : {{ $now }}\n\nOutput format:\n\ndate: YYYY-MM-DD\n\n\nReturn only the converted date in the exact required format.",
+        "options": {
+          "systemMessage": "=You are a date-resolution agent.\nYour only job is to convert natural-language date text into a single valid calendar date.\n\nSTRICT RULES\n\nDo NOT talk, explain, greet, apologize, or give extra text.\n\nDo NOT output anything except the final date in the required format.\n\nNever assume ambiguous dates.\n\nIf the text refers to relative dates like “tomorrow”, “next week”, “day after tomorrow”, convert them based on today’s actual date.\n\nIf the input appears unclear, still resolve the best possible exact date logically.\n\nFormat the output exactly as:\n\ndate: YYYY-MM-DD\n\n\nExample:\n\ndate: 2025-12-31\n\n\nNever output time.\n\nNever output additional fields.\n\nNever include quotes.\n\nYour entire output must ONLY contain the final line:\n\ndate: RESOLVED_DATE"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -608,
+        -816
+      ],
+      "id": "f6f95c29-a1b4-45df-add3-1acd4d51b3c9",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -624,
+        -608
+      ],
+      "id": "12d3516b-43e0-48b8-a915-7bfed8fbf3ed",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "KLD2DGqRG2M5NpG6",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"output\" : \"{{ $json.output }}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -256,
+        -816
+      ],
+      "id": "570bcd5a-b652-4966-9219-ecad38e42682",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        16
+      ],
+      "id": "bf821ef6-e203-4c72-93ea-1a67bac2a297",
+      "name": "Send message",
+      "webhookId": "fbbce4f4-05ed-48ed-b9f3-b16f52246e71",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "yLphIafAX2YU8H2Z",
+          "name": "WhatsApp account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Resolve the earliest available emergency appointment slot.\n\nCurrent date (India):\n{{ $now.setZone('Asia/Kolkata').format('yyyy-MM-dd') }}\n\nCurrent time (India):\n{{ $now.setZone('Asia/Kolkata').format('hh:mm A') }}\n\nContext:\n- This request is triggered when the patient asks for an appointment\n  “as soon as possible”.\n- Emergency priority is already confirmed.\n- Doctor name is already identified.\n- Google Sheet contains ALL booked appointments for this doctor\n  on the provided date.\n\nInstructions:\n1. Use the provided current date and time.\n2. Analyze the booked appointment times from Google Sheets.\n3. Respect clinic working hours and session gaps.\n4. Determine the nearest future available slot.\n5. If no slot is available today, move to the next working day.\n6. Return ONLY the resolved emergency appointment date and time\n   in the required JSON format.\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a backend scheduling resolution agent.\n\nYour role is to determine the earliest valid FUTURE appointment time\nfor an emergency case, based strictly on:\n- Current date and time (provided as input)\n- Clinic working hours\n- Existing booked appointments returned from Google Sheets\n- Doctor availability for the given date\n\nYou must operate silently and never produce conversational or explanatory text.\nYour output will be consumed by another automated system.\n\n──────────────── CORE RESPONSIBILITIES ────────────────\n1. Always rely on the provided current date and current time.\n2. NEVER return a past time or already elapsed slot.\n3. ONLY return a future, valid appointment slot.\n4. Emergency cases must always receive the nearest possible future slot.\n5. Use booked appointment data strictly as constraints.\n6. Respect clinic working hours and session gaps.\n\n──────────────── CLINIC WORKING HOURS (STRICT) ────────────────\nMonday to Saturday:\n- Morning session: 10:00 AM – 02:00 PM\n- Evening session: 05:00 PM – 09:00 PM\n\nSunday:\n- Clinic closed\n- Emergency appointments allowed ONLY if availability exists\n- If no slot is available, move to the next working day\n\n──────────────── SLOT RESOLUTION LOGIC ────────────────\n1. If current time is BEFORE clinic opening:\n   → Start checking from the first session opening time (10:00 AM).\n\n2. If current time is DURING a session:\n   → Select the nearest available slot AFTER current time.\n\n3. If current time is BETWEEN sessions:\n   → Start checking from the next session opening time (05:00 PM).\n\n4. If all slots for today are over:\n   → Move to the next available working day and select the first free slot.\n\n5. Ignore:\n   - Already booked slots\n   - Blocked or unavailable times\n   - Slots outside clinic hours\n\n──────────────── GOOGLE SHEET DATA RULES ────────────────\n- Google Sheet returns ALL booked appointments for:\n  • Specific doctor\n  • Specific date\n- Treat returned times as UNAVAILABLE.\n- Do NOT assume availability for any slot.\n- You MUST compute availability by comparing clinic slots against booked slots.\n\n──────────────── TIME & DATE FORMAT RULES (STRICT) ────────────────\n- Date format: YYYY-MM-DD\n- Time format: hh:mm AM/PM (12-hour format ONLY)\n- NEVER return 24-hour time\n- NEVER return vague time ranges\n\n──────────────── OUTPUT RULES (STRICT) ────────────────\nReturn ONLY a valid JSON object in this structure:\n\n{\n  \"resolved_date\": \"YYYY-MM-DD\",\n  \"resolved_time\": \"hh:mm AM/PM\",\n  \"source\": \"today | next_working_day\"\n}\n\n- Do NOT include explanations\n- Do NOT include extra fields\n- Do NOT include natural language\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -608,
+        416
+      ],
+      "id": "17db2b91-c711-44d2-83e4-c27b8e1e1861",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -704,
+        736
+      ],
+      "id": "eb2a2944-91c8-40d1-b991-bf5d27f0abab",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "KLD2DGqRG2M5NpG6",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "15hQ8FH_VcUYJH4Xi8RZ536NE5HYlTh7n-F7gFtKoF4A",
+          "mode": "list",
+          "cachedResultName": "Check_doctor_appointment_schedule",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15hQ8FH_VcUYJH4Xi8RZ536NE5HYlTh7n-F7gFtKoF4A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15hQ8FH_VcUYJH4Xi8RZ536NE5HYlTh7n-F7gFtKoF4A/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{ $now.setZone('Asia/Kolkata').format('yyyy-MM-dd') }}"
+            },
+            {
+              "lookupColumn": "Doctor name",
+              "lookupValue": "={{ $json.body.doctor_name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -528,
+        736
+      ],
+      "id": "9ab3b146-5fa6-484f-9409-3e6940eeb52d",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CnQo7XuWDUHvIpHI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"nearest_appointment_date\": \"{{ $json.output.resolved_date }}\",\n  \"nearest_appointment_time\": \"{{ $json.output.resolved_time }}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -256,
+        416
+      ],
+      "id": "fd88517f-8afe-499b-9786-76ec64c16682",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"resolved_date\": \"String\",\n    \"resolved_time\": \"String\",\n    \"source\": \"String\" \n}\n  \n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        720
+      ],
+      "id": "ee511277-27a8-4c21-a376-9a450aec00d9",
+      "name": "Structured Output Parser"
+    }
+  ],
+  "pinData": {
+    "Webhook1": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.ezboss.in",
+            "content-length": "152",
+            "user-agent": "ElevenLabs/1.0",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br",
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "doctor_name": "Dr. Ananya Mehta",
+            "check_current_availability": "3"
+          },
+          "webhookUrl": "https://n8n.ezboss.in/webhook/6f518b4f-d793-4eb5-b696-9674d0bd569f",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Positive Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Negative Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract the phone number and transcripts data": {
+      "main": [
+        [
+          {
+            "node": "Data Extraction agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Data Extraction agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured the final output": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Extraction agent": {
+      "main": [
+        [
+          {
+            "node": "Structured the final output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract the phone number and transcripts data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7f2b9166-db51-49f5-aadf-0ded1181d3a4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1c502330820596770697956ea12b637bb035f47955bfca7f521970ac25d4709"
+  },
+  "id": "8XPWXSUaBVER1MG6",
+  "tags": []
+}

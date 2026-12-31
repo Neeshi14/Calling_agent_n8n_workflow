@@ -1,0 +1,1793 @@
+{
+  "name": "Sport's Academy Calling agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "623da086-adce-4f06-bcb7-be0619e4a1fb",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1376,
+        176
+      ],
+      "id": "95e0ba61-1d27-4e63-9bdd-11f5d6e7d6c9",
+      "name": "Webhook",
+      "webhookId": "623da086-adce-4f06-bcb7-be0619e4a1fb"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1XzwFuizU-r3tFot9fb9c64YQD7RKX9sTGHr9m0LJLK8",
+          "mode": "list",
+          "cachedResultName": "check_the_googlesheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzwFuizU-r3tFot9fb9c64YQD7RKX9sTGHr9m0LJLK8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzwFuizU-r3tFot9fb9c64YQD7RKX9sTGHr9m0LJLK8/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Sports Name",
+              "lookupValue": "={{ $json.body.sport_name }}"
+            },
+            {
+              "lookupColumn": "Duration (in hours)",
+              "lookupValue": "={{$json.body.duration}}"
+            },
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{$json.body.date}}"
+            },
+            {
+              "lookupColumn": "Starting Time",
+              "lookupValue": "={{ $json.body.start_time }}"
+            },
+            {
+              "lookupColumn": "Ending time",
+              "lookupValue": "={{ $json.body.end_time }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -816,
+        -96
+      ],
+      "id": "ec179aaf-fc09-4f3d-9c16-2d7a4914a92a",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CnQo7XuWDUHvIpHI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a6a5371b-0759-43a3-84a6-0cec32813caf",
+              "leftValue": "={{ $json.totalRows }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -304,
+        -96
+      ],
+      "id": "7ac67675-835d-4986-82d4-292da7cfef5c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cd3778d6-be13-43a5-b932-9b58c2cd4351",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1392,
+        -112
+      ],
+      "id": "63d57a4d-dbf9-4b47-9572-1d4707312654",
+      "name": "Webhook1",
+      "webhookId": "cd3778d6-be13-43a5-b932-9b58c2cd4351",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -656,
+        640
+      ],
+      "id": "1894322f-cf8d-46b3-8b01-d2e539f511db",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "KLD2DGqRG2M5NpG6",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all input items\nconst items = $input.all();\n\n// Keep only rows that actually contain data\nconst validRows = items.filter(item => {\n  return Object.keys(item.json || {}).length > 0;\n});\n\nreturn [{\n  json: {\n    allRows: validRows,\n    totalRows: validRows.length\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -608,
+        -96
+      ],
+      "id": "85e413f1-25eb-425d-b995-b9adcad9eafe",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract booking information from the transcript below.\n\nTranscript:\n{{ $json.DATA.transcript_data }}\n\nClient phone number (if available):\n{{ $json.DATA.client_phone_call }}\n\nReturn ONLY valid JSON with these keys:\nclient_name, sports_name, duration_hours,starting_time(according to 12 hours timeset), ending_time(according to 12 hours timeset), date(YYYY-MM-DD), phone_number,payment_mode\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are a strict JSON-only extraction engine.\n\nRules:\n1. Output ONLY raw JSON.\n2. Do NOT include markdown, backticks, or explanations.\n3. Always include all required fields.\n4. If a value is missing, use null.\n5. Do NOT add extra fields.\n6. Do NOT guess or infer data.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -592,
+        368
+      ],
+      "id": "950d8d54-b6dd-4719-bf32-4086ab7133c7",
+      "name": "Data Extraction agent"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1XzwFuizU-r3tFot9fb9c64YQD7RKX9sTGHr9m0LJLK8",
+          "mode": "list",
+          "cachedResultName": "check_the_googlesheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzwFuizU-r3tFot9fb9c64YQD7RKX9sTGHr9m0LJLK8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzwFuizU-r3tFot9fb9c64YQD7RKX9sTGHr9m0LJLK8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Person Name": "={{ $json.client_name }}",
+            "Sports Name": "={{ $json.sports_name }}",
+            "Duration (in hours)": "={{ $json.duration_hours }}",
+            "Date": "={{ $json.date }}",
+            "Phone number": "={{ $json.phone_number }}",
+            "Payment_mode": "={{ $json.payment_mode }}",
+            "Starting Time": "={{ $json.starting_time }}",
+            "Ending time": "={{ $json.ending_time }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Person Name",
+              "displayName": "Person Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sports Name",
+              "displayName": "Sports Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Starting Time",
+              "displayName": "Starting Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ending time",
+              "displayName": "Ending time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Duration (in hours)",
+              "displayName": "Duration (in hours)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone number",
+              "displayName": "Phone number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Payment_mode",
+              "displayName": "Payment_mode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        368
+      ],
+      "id": "1924059c-dc53-48c7-a3ab-c336da379b49",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CnQo7XuWDUHvIpHI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Root webhook payload\nconst payload = items[0].json.body;\n\n// --------------------\n// 1. Extract transcript array\n// --------------------\nconst transcriptArray = payload?.data?.transcript || [];\n\n// Convert transcript array into ONE readable string\nconst transcript = transcriptArray\n  .filter(t => t.message) // remove null messages\n  .map(t => {\n    const speaker = t.role === 'agent' ? 'Agent' : 'User';\n    return `${speaker}: ${t.message}`;\n  })\n  .join('\\n\\n');\n\n// --------------------\n// 2. Extract phone number (if available)\n// --------------------\nconst phoneCall =\n  payload?.data?.metadata?.phone_call?.from ||\n  payload?.data?.metadata?.phone_call ||\n  null;\n\n// --------------------\n// 3. Final structured output\n// --------------------\nreturn [\n  {\n    json: {\n      DATA: {\n        transcript_data: transcript,\n        client_phone_call: phoneCall\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -816,
+        368
+      ],
+      "id": "af3810e1-ed25-4e92-ac4a-c17aeb1175ed",
+      "name": "Extract the phone number and transcripts data"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get the raw output string from AI Agent\nconst raw = $json.output;\n\n// Parse JSON string into object\nlet data;\ntry {\n  data = JSON.parse(raw);\n} catch (e) {\n  data = {};\n}\n\n// Normalize and return fixed structure\nreturn [{\n  json: {\n    client_name: data.client_name ?? null,\n    sports_name: data.sports_name ?? null,\n    duration_hours: data.duration_hours !== undefined \n      ? String(data.duration_hours) \n      : null,\n    date: data.date ?? null,\n    phone_number: data.phone_number ?? null,\n    payment_mode: data.payment_mode ?? null,\n    starting_time: data.starting_time ?? null,\n    ending_time: data.ending_time ?? null\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        368
+      ],
+      "id": "c443e3ab-25c8-49de-bed2-f932c19396dc",
+      "name": "Structured the final output"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"available\": true\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        96,
+        -288
+      ],
+      "id": "a7d66460-fcd8-4755-8096-f34feb68b063",
+      "name": "Positive Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"available\": false,\n  \"reason\": \"Slot already booked\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        96,
+        64
+      ],
+      "id": "bf5b34d0-ff41-4e93-9873-e8878af46753",
+      "name": "Negative Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2c848f5c-cfbb-4a5c-8594-e23138da0e39",
+              "leftValue": "={{ $json.body.check_the_googlesheet }}",
+              "rightValue": "1",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1168,
+        176
+      ],
+      "id": "5804f558-7b2c-4600-80cf-983b27bb0858",
+      "name": "If1"
+    }
+  ],
+  "pinData": {
+    "Webhook1": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.ezboss.in",
+            "content-length": "121",
+            "user-agent": "ElevenLabs/1.0",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br",
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "sport_name": "Volleyball",
+            "duration": "2 hours",
+            "date": "2025-12-27",
+            "start_time": "6:00 PM",
+            "end_time": "8:00 PM"
+          },
+          "webhookUrl": "https://n8n.ezboss.in/webhook/cd3778d6-be13-43a5-b932-9b58c2cd4351",
+          "executionMode": "production"
+        }
+      }
+    ],
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "connection": "upgrade",
+            "host": "n8n.ezboss.in",
+            "content-length": "25863",
+            "elevenlabs-signature": "t=1766739786,v0=8d007642ffc5b621f3a5b22c0b7b5028cdf11135d63c7815de9e3d656852ad8f",
+            "user-agent": "ElevenLabs/1.0",
+            "accept": "*/*",
+            "accept-encoding": "gzip, deflate, br",
+            "content-type": "application/json"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "type": "post_call_transcription",
+            "event_timestamp": 1766739786,
+            "data": {
+              "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+              "conversation_id": "conv_1401kdcy6wcqfv6bs8tyzn5bygck",
+              "status": "done",
+              "user_id": "5hMRRvmvv6fViJpRzW61szkKZHI2",
+              "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+              "transcript": [
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "Hello! Welcome to Billionaire Sports Club.\nHow can I help you with a sports booking today?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 0,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.2578643419983564
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "I want to book a chess slot.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 5,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.1142983509998885
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "I can check availability for you, but it depends on the sport. We currently offer Pickleball, Cricket, Volleyball, and Basketball. Could you please tell me which of these sports you're looking for?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 9,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.43467540299752727
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.32741869099845644
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.5391813379974337
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.2065476099960506
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 66,
+                          "price": 0.0000099
+                        },
+                        "input_cache_read": {
+                          "tokens": 2249,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 42,
+                          "price": 0.0000252
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "So, book for a volleyball.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 19,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.1284783890005201
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "Great! To book the volleyball slot, I'll need a few more details. Could you please tell me the preferred date and start time for your booking?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 23,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.4558673799983808
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.29148943700420205
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.5499764780033729
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.23112114000105066
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 110,
+                          "price": 0.0000165
+                        },
+                        "input_cache_read": {
+                          "tokens": 2254,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 32,
+                          "price": 0.0000192
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "27th December after 6pm.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 31,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.13080772299872478
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "Thank you. So that's for volleyball on December twenty-seventh, after six PM. What specific time would you like to book it for, and for how long?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 37,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.5398050389994751
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.3314788889983902
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.7141164560016477
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.11676330099726329
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 2405,
+                          "price": 0.00036075
+                        },
+                        "input_cache_read": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 35,
+                          "price": 0.000021
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "6pm to 8pm.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 46,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.17378152899618726
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": null,
+                  "multivoice_message": null,
+                  "tool_calls": [
+                    {
+                      "type": "webhook",
+                      "request_id": "Check_the_googlesheet_d3eaf26412d14b7681dde65f6164bc24",
+                      "tool_name": "Check_the_googlesheet",
+                      "params_as_json": "{\"start_time\": \"6:00 PM\", \"duration\": \"2 hours\", \"sport_name\": \"Volleyball\", \"end_time\": \"8:00 PM\", \"date\": \"2025-12-27\"}",
+                      "tool_has_been_called": true,
+                      "tool_details": {
+                        "type": "webhook",
+                        "method": "POST",
+                        "url": "https://n8n.ezboss.in/webhook/cd3778d6-be13-43a5-b932-9b58c2cd4351",
+                        "headers": {},
+                        "path_params": {},
+                        "query_params": {},
+                        "body": "{\"sport_name\": \"Volleyball\", \"duration\": \"2 hours\", \"date\": \"2025-12-27\", \"start_time\": \"6:00 PM\", \"end_time\": \"8:00 PM\"}"
+                      }
+                    }
+                  ],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 49,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.5432187080004951
+                      },
+                      "convai_llm_tool_request_generation_latency": {
+                        "elapsed_time": 0.5439022310019936
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": null,
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [
+                    {
+                      "request_id": "Check_the_googlesheet_d3eaf26412d14b7681dde65f6164bc24",
+                      "tool_name": "Check_the_googlesheet",
+                      "result_value": "",
+                      "is_error": false,
+                      "tool_has_been_called": true,
+                      "tool_latency_secs": 2.3216299599953345,
+                      "dynamic_variable_updates": [],
+                      "type": "webhook"
+                    }
+                  ],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 52,
+                  "conversation_turn_metrics": null,
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "Great! I've checked, and the volleyball court is available for you on December twenty-seventh from six PM to eight PM. The price for this two-hour slot will be one thousand six hundred rupees. This includes a night charge of two hundred rupees per hour as your booking extends past eight PM.\n\nWould you like to confirm this booking?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 52,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.4090067689976422
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.24907687499944586
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.7063659729974461
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.12969246599823236
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 439,
+                          "price": 0.00006584999999999999
+                        },
+                        "input_cache_read": {
+                          "tokens": 4505,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 113,
+                          "price": 0.0000678
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Yeah, what is night charge?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 72,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.1816294289965299
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "The night charge is an additional two hundred rupees per hour for bookings between eight PM and six AM. So, since your booking goes from six PM to eight PM, the night charge applies to the hour after eight PM.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 75,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.46174214799975744
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.3544296540057985
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.6310066369987908
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.29706845300097484
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 319,
+                          "price": 0.000047850000000000004
+                        },
+                        "input_cache_read": {
+                          "tokens": 2256,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 44,
+                          "price": 0.000026399999999999998
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Okay...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 87,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.13079328499588883
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "Would you like to proceed with the booking for volleyball on December twenty-seventh from six PM to eight...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 90,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.5600138980007614
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.32801383399782935
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.5599910669989185
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.3226358669999172
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 2621,
+                          "price": 0.00039315
+                        },
+                        "input_cache_read": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 31,
+                          "price": 0.000018599999999999998
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "Would you like to proceed with the booking for volleyball on December twenty-seventh from six PM to eight PM for a total of one thousand six hundred rupees?",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Yes!",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 95,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.18229931200039573
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "Wonderful! To finalize your booking, could you please provide your name and preferred payment method?",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 97,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.4837124990008306
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.3385094109980855
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.48369080200063763
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.29662019800161943
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 2644,
+                          "price": 0.0003966
+                        },
+                        "input_cache_read": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 18,
+                          "price": 0.000010799999999999998
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Yeah, my name is Harsh and I'll pay via cash.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 103,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.12622573300177464
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": null,
+                  "multivoice_message": null,
+                  "tool_calls": [
+                    {
+                      "type": "webhook",
+                      "request_id": "Check_the_googlesheet_be2a01a1419242d2b320539ed3f08554",
+                      "tool_name": "Check_the_googlesheet",
+                      "params_as_json": "{\"sport_name\": \"Volleyball\", \"date\": \"2025-12-27\", \"start_time\": \"6:00 PM\", \"duration\": \"2 hours\", \"end_time\": \"8:00 PM\"}",
+                      "tool_has_been_called": true,
+                      "tool_details": {
+                        "type": "webhook",
+                        "method": "POST",
+                        "url": "https://n8n.ezboss.in/webhook/cd3778d6-be13-43a5-b932-9b58c2cd4351",
+                        "headers": {},
+                        "path_params": {},
+                        "query_params": {},
+                        "body": "{\"sport_name\": \"Volleyball\", \"duration\": \"2 hours\", \"date\": \"2025-12-27\", \"start_time\": \"6:00 PM\", \"end_time\": \"8:00 PM\"}"
+                      }
+                    }
+                  ],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 107,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.5508951189985964
+                      },
+                      "convai_llm_tool_request_generation_latency": {
+                        "elapsed_time": 0.5516262909950456
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": null,
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [
+                    {
+                      "request_id": "Check_the_googlesheet_be2a01a1419242d2b320539ed3f08554",
+                      "tool_name": "Check_the_googlesheet",
+                      "result_value": "",
+                      "is_error": false,
+                      "tool_has_been_called": true,
+                      "tool_latency_secs": 1.6554915040032938,
+                      "dynamic_variable_updates": [],
+                      "type": "webhook"
+                    }
+                  ],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 108,
+                  "conversation_turn_metrics": null,
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "Alright, Harsh. Just to confirm, you're booking the volleyball court for December twenty-seventh, from six PM to eight PM. The total price will be one thousand six hundred rupees, and you'll be paying with cash. I will send the booking confirmation to your WhatsApp number. Does that all sound correct?...",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 112,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 3.1584917260042857
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 2.991115583005012
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 3.417205092999211
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.14418409400241217
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 898,
+                          "price": 0.0001347
+                        },
+                        "input_cache_read": {
+                          "tokens": 4504,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 107,
+                          "price": 0.0000642
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": true,
+                  "original_message": "Alright, Harsh. Just to confirm, you're booking the volleyball court for December twenty-seventh, from six PM to eight PM. The total price will be one thousand six hundred rupees, and you'll be paying with cash. I will send the booking confirmation to your WhatsApp number. Does that all sound correct?",
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Okay. Yeah, correct!",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 127,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.1363902489974862
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "Thank you for booking with Billionaire Sports Club, Harsh! Your volleyball slot is confirmed. We look forward to seeing you.",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 130,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.46994335500494344
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.34606325500499224
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.5198322900032508
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.26120199199795024
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 543,
+                          "price": 0.00008145
+                        },
+                        "input_cache_read": {
+                          "tokens": 2254,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 25,
+                          "price": 0.000015
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                },
+                {
+                  "role": "user",
+                  "agent_metadata": null,
+                  "message": "Sure!",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 137,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_asr_trailing_service_latency": {
+                        "elapsed_time": 0.17943435000051977
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": null,
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": "audio"
+                },
+                {
+                  "role": "agent",
+                  "agent_metadata": {
+                    "agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                    "branch_id": "agtbrch_7701kd4tkkv2fhd86cd89hsbezhh",
+                    "workflow_node_id": null
+                  },
+                  "message": "Thank you again, and have a great day!",
+                  "multivoice_message": null,
+                  "tool_calls": [],
+                  "tool_results": [],
+                  "feedback": null,
+                  "llm_override": null,
+                  "time_in_call_secs": 139,
+                  "conversation_turn_metrics": {
+                    "metrics": {
+                      "convai_llm_service_ttf_sentence": {
+                        "elapsed_time": 0.5491869580000639
+                      },
+                      "convai_llm_service_ttfb": {
+                        "elapsed_time": 0.4855008390004514
+                      },
+                      "convai_llm_service_tt_last_sentence": {
+                        "elapsed_time": 0.549167582001246
+                      },
+                      "convai_tts_service_ttfb": {
+                        "elapsed_time": 0.16850869300105842
+                      }
+                    }
+                  },
+                  "rag_retrieval_info": null,
+                  "llm_usage": {
+                    "model_usage": {
+                      "gemini-2.5-flash": {
+                        "input": {
+                          "tokens": 571,
+                          "price": 0.00008565
+                        },
+                        "input_cache_read": {
+                          "tokens": 2253,
+                          "price": 0
+                        },
+                        "input_cache_write": {
+                          "tokens": 0,
+                          "price": 0
+                        },
+                        "output_total": {
+                          "tokens": 10,
+                          "price": 0.000006
+                        }
+                      }
+                    }
+                  },
+                  "interrupted": false,
+                  "original_message": null,
+                  "source_medium": null
+                }
+              ],
+              "metadata": {
+                "start_time_unix_secs": 1766739636,
+                "accepted_time_unix_secs": 1766739636,
+                "call_duration_secs": 144,
+                "cost": 825,
+                "deletion_settings": {
+                  "deletion_time_unix_secs": null,
+                  "deleted_logs_at_time_unix_secs": null,
+                  "deleted_audio_at_time_unix_secs": null,
+                  "deleted_transcript_at_time_unix_secs": null,
+                  "delete_transcript_and_pii": false,
+                  "delete_audio": false
+                },
+                "feedback": {
+                  "type": null,
+                  "overall_score": null,
+                  "likes": 0,
+                  "dislikes": 0,
+                  "rating": null,
+                  "comment": null
+                },
+                "authorization_method": "authorization_header",
+                "charging": {
+                  "dev_discount": true,
+                  "is_burst": false,
+                  "tier": "free",
+                  "llm_usage": {
+                    "irreversible_generation": {
+                      "model_usage": {
+                        "gemini-2.5-flash": {
+                          "input": {
+                            "tokens": 10616,
+                            "price": 0.0015924000000000001
+                          },
+                          "input_cache_read": {
+                            "tokens": 20275,
+                            "price": 0
+                          },
+                          "input_cache_write": {
+                            "tokens": 0,
+                            "price": 0
+                          },
+                          "output_total": {
+                            "tokens": 457,
+                            "price": 0.00027419999999999994
+                          }
+                        }
+                      }
+                    },
+                    "initiated_generation": {
+                      "model_usage": {
+                        "gemini-2.5-flash": {
+                          "input": {
+                            "tokens": 14138,
+                            "price": 0.0021207
+                          },
+                          "input_cache_read": {
+                            "tokens": 22528,
+                            "price": 0
+                          },
+                          "input_cache_write": {
+                            "tokens": 0,
+                            "price": 0
+                          },
+                          "output_total": {
+                            "tokens": 494,
+                            "price": 0.0002963999999999999
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "llm_price": 0.0024171,
+                  "llm_charge": 24,
+                  "call_charge": 801,
+                  "free_minutes_consumed": 0,
+                  "free_llm_dollars_consumed": 0
+                },
+                "phone_call": null,
+                "batch_call": null,
+                "termination_reason": "Client disconnected: 1005",
+                "error": null,
+                "warnings": [],
+                "main_language": "en",
+                "rag_usage": null,
+                "text_only": false,
+                "features_usage": {
+                  "language_detection": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "transfer_to_agent": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "transfer_to_number": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "multivoice": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "dtmf_tones": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "external_mcp_servers": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "pii_zrm_workspace": false,
+                  "pii_zrm_agent": false,
+                  "tool_dynamic_variable_updates": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "is_livekit": false,
+                  "voicemail_detection": {
+                    "enabled": false,
+                    "used": false
+                  },
+                  "workflow": {
+                    "enabled": false,
+                    "tool_node": {
+                      "enabled": false,
+                      "used": false
+                    },
+                    "standalone_agent_node": {
+                      "enabled": false,
+                      "used": false
+                    },
+                    "phone_number_node": {
+                      "enabled": false,
+                      "used": false
+                    },
+                    "end_node": {
+                      "enabled": false,
+                      "used": false
+                    }
+                  },
+                  "agent_testing": {
+                    "enabled": false,
+                    "tests_ran_after_last_modification": false,
+                    "tests_ran_in_last_7_days": false
+                  },
+                  "versioning": {
+                    "enabled": false,
+                    "used": false
+                  }
+                },
+                "eleven_assistant": {
+                  "is_eleven_assistant": false
+                },
+                "initiator_id": "5hMRRvmvv6fViJpRzW61szkKZHI2",
+                "conversation_initiation_source": "react_sdk",
+                "conversation_initiation_source_version": "0.5.0",
+                "timezone": "Asia/Kolkata",
+                "initiation_trigger": {
+                  "trigger_type": "default"
+                },
+                "async_metadata": null,
+                "whatsapp": null,
+                "agent_created_from": "ui",
+                "agent_last_updated_from": "ui"
+              },
+              "analysis": {
+                "evaluation_criteria_results": {},
+                "data_collection_results": {},
+                "call_successful": "success",
+                "transcript_summary": "Harsh booked a volleyball slot for December 27th from 6 PM to 8 PM, costing 1600 rupees, including a night charge. He will pay in cash. The agent confirmed the booking and will send a confirmation to his WhatsApp number.\n",
+                "call_summary_title": "Volleyball slot booking"
+              },
+              "conversation_initiation_client_data": {
+                "conversation_config_override": {
+                  "turn": null,
+                  "tts": {
+                    "voice_id": null,
+                    "stability": null,
+                    "speed": null,
+                    "similarity_boost": null
+                  },
+                  "conversation": {
+                    "text_only": null
+                  },
+                  "agent": {
+                    "first_message": null,
+                    "language": null,
+                    "prompt": null
+                  }
+                },
+                "custom_llm_extra_body": {},
+                "user_id": "5hMRRvmvv6fViJpRzW61szkKZHI2",
+                "source_info": {
+                  "source": "react_sdk",
+                  "version": "0.5.0"
+                },
+                "dynamic_variables": {
+                  "system__agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                  "system__agent_turns": 11,
+                  "system__current_agent_turns": 11,
+                  "system__current_subagent_turns": 11,
+                  "system__current_agent_id": "agent_7401kd4tkjtrf5qtp2vdk0xwwscg",
+                  "system__conversation_id": "conv_1401kdcy6wcqfv6bs8tyzn5bygck",
+                  "system__call_duration_secs": 144,
+                  "system__time_utc": "2025-12-26T09:03:00.733249+00:00",
+                  "system__time": "Friday, 14:33 26 December 2025",
+                  "system__timezone": "Asia/Kolkata",
+                  "system__caller_id": null,
+                  "system__called_number": null,
+                  "system__call_sid": null
+                }
+              }
+            }
+          },
+          "webhookUrl": "https://n8n.ezboss.in/webhook/623da086-adce-4f06-bcb7-be0619e4a1fb",
+          "executionMode": "production"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Positive Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Negative Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Data Extraction agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Extraction agent": {
+      "main": [
+        [
+          {
+            "node": "Structured the final output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract the phone number and transcripts data": {
+      "main": [
+        [
+          {
+            "node": "Data Extraction agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured the final output": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract the phone number and transcripts data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6e94fb1a-e8be-433c-87ef-e02a4b91f271",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1c502330820596770697956ea12b637bb035f47955bfca7f521970ac25d4709"
+  },
+  "id": "72Mny7qsus45bCPD",
+  "tags": []
+}

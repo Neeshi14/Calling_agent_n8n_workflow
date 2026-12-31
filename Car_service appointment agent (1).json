@@ -1,0 +1,989 @@
+{
+  "name": "Car_service appointment agent",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.send_the_form }}",
+                    "rightValue": "1",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "7f8ae36f-6d72-4158-bae1-2423c834dfd3"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "send_the google_form"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "1b27ad6c-d33c-4e84-845d-806d900de5a9",
+                    "leftValue": "={{ $json.body.google_data_of_client }}",
+                    "rightValue": "2",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "google_data_of_client"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0392c9d3-9387-4ab1-b7f5-234d76e96c87",
+                    "leftValue": "={{ $json.body.check_appointment_sheet }}",
+                    "rightValue": "3",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "check_appointment_sheet"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "85db132a-67a6-45e9-97ec-1525df9a2b36",
+                    "leftValue": "={{ $json.body.type }}",
+                    "rightValue": "post_call_transcription",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Post_call_transcription"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0dd04914-0fc8-4418-83a0-f9e05c0258a1",
+                    "leftValue": "={{ $json.body.Client_location_address }}",
+                    "rightValue": "4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Client_location_address"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -560,
+        352
+      ],
+      "id": "f525a133-7956-459a-b4a2-d2ed5f37052f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.body.email_id }}",
+        "subject": "Complete Your Car Service Registration",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>Complete Your Car Service Registration</title>\n</head>\n<body style=\"margin:0; padding:0; background-color:#f4f6f8; font-family:Arial, Helvetica, sans-serif;\">\n\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"padding:20px;\">\n    <tr>\n      <td align=\"center\">\n        \n        <!-- Email Container -->\n        <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff; border-radius:8px; padding:24px; color:#333333;\">\n          \n          <tr>\n            <td style=\"font-size:16px; line-height:1.6;\">\n              \n              <p style=\"margin:0 0 12px;\">Dear Customer,</p>\n\n              <p style=\"margin:0 0 12px;\">\n                Thank you for choosing our car service center 🚗<br>\n                We’re happy to assist you with your upcoming service appointment.\n              </p>\n\n              <p style=\"margin:16px 0 8px;\">\n                To proceed, please complete your service registration using the link below:\n              </p>\n\n              <p style=\"margin:16px 0;\">\n                👉 <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSeljMJ_vM_2CR8_BSGUnnDdWQDyEyeeVM_6WE0ZfGOv95BTPw/viewform?usp=sharing&ouid=114007401574844468284\"\n                   target=\"_blank\"\n                   style=\"color:#1a73e8; text-decoration:none; font-weight:bold;\">\n                  Complete Registration Form\n                </a>\n              </p>\n\n              <p style=\"margin:16px 0;\">\n                Kindly ensure that all details are filled in accurately to avoid any delays during your service visit.\n              </p>\n\n              <p style=\"margin:16px 0;\">\n                If you have any questions or need assistance, feel free to contact us.<br>\n                We are always happy to help.\n              </p>\n\n              <p style=\"margin:24px 0 0;\">\n                Best regards,<br>\n                <strong>Car Service Team</strong>\n              </p>\n\n            </td>\n          </tr>\n\n        </table>\n        <!-- End Email Container -->\n\n      </td>\n    </tr>\n  </table>\n\n</body>\n</html>\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        96,
+        -224
+      ],
+      "id": "6791b35b-3af2-45a6-9c76-2b7c08452cf7",
+      "name": "Send a message",
+      "webhookId": "a61ee6d8-3694-4289-af67-689d8bc12c23",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sAriSFwrCQXkXMiK",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "2dbab0d3-19c1-808f-82d3-d5abc00b3246",
+          "mode": "list",
+          "cachedResultName": "Gather the client information",
+          "cachedResultUrl": "https://www.notion.so/2dbab0d319c1808f82d3d5abc00b3246"
+        },
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "Phone|phone_number",
+              "condition": "equals",
+              "phoneNumberValue": "={{ $json.body.mobile_number }}"
+            },
+            {
+              "key": "Full Name|title",
+              "condition": "equals",
+              "titleValue": "={{ $json.body.name }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        -64
+      ],
+      "id": "b0235f34-a513-4504-af13-da2205fd3fed",
+      "name": "Get many database pages",
+      "alwaysOutputData": true,
+      "credentials": {
+        "notionApi": {
+          "id": "sCWDqadvU2Kwsrma",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3a5012f2-45f7-4938-a705-9f7fd2fc2b17",
+              "leftValue": "={{ $json.count }}",
+              "rightValue": 1,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        832,
+        -64
+      ],
+      "id": "ba79cd88-9be5-4042-9ab4-a262fe59484c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all incoming items\nconst allItems = items.map(item => item.json);\n\n// Store everything in one variable\nconst storedData = allItems;\n\n// Count the length\nconst dataLength = storedData.length;\n\n// Return as a single output item\nreturn [\n  {\n    json: {\n      data: storedData,\n      count: dataLength\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        -64
+      ],
+      "id": "68c24791-4014-4945-8085-aeb425afa467",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1i58eQQouAl9XtXs130R8QmtuZTnwyljhTfKnrEJ5V2M",
+          "mode": "list",
+          "cachedResultName": "check_the appointment_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i58eQQouAl9XtXs130R8QmtuZTnwyljhTfKnrEJ5V2M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i58eQQouAl9XtXs130R8QmtuZTnwyljhTfKnrEJ5V2M/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Time",
+              "lookupValue": "={{ $json.body.time }}"
+            },
+            {
+              "lookupColumn": "Date",
+              "lookupValue": "={{ $json.body.date }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        288,
+        352
+      ],
+      "id": "3233774d-c52e-4904-be49-3b6a0d2859bb",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CnQo7XuWDUHvIpHI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all input items\nconst items = $input.all();\n\n// Keep only rows that actually contain data\nconst validRows = items.filter(item => {\n  return Object.keys(item.json || {}).length > 0;\n});\n\nreturn [{\n  json: {\n    allRows: validRows,\n    totalRows: validRows.length\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        352
+      ],
+      "id": "9260bf18-9bef-49cc-ae12-b597bc80b4bd",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"available\": false,\n  \"reason\": \"That time Slot already booked\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1056,
+        464
+      ],
+      "id": "16bae151-6cf3-471f-84fe-705fe251552c",
+      "name": "Negative Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a6a5371b-0759-43a3-84a6-0cec32813caf",
+              "leftValue": "={{ $json.totalRows }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        704,
+        352
+      ],
+      "id": "f7692cce-2bc8-4269-98ea-c8763b535538",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1056,
+        224
+      ],
+      "id": "e3264e34-6e8b-437c-b65e-b7834092981e",
+      "name": "Positive Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"output\": \"valid_user\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1040,
+        -160
+      ],
+      "id": "36aee215-963b-4a8f-adfb-e56edbef98df",
+      "name": "Positive Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"output\": \"Not valid_user\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1040,
+        32
+      ],
+      "id": "097b104b-f29e-4940-a187-bd01269deb74",
+      "name": "NegativeRespond to Webhook1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Root webhook payload\nconst payload = items[0].json.body;\n\n// --------------------\n// 1. Extract transcript array\n// --------------------\nconst transcriptArray = payload?.data?.transcript || [];\n\n// Convert transcript array into ONE readable string\nconst transcript = transcriptArray\n  .filter(t => t.message) // remove null messages\n  .map(t => {\n    const speaker = t.role === 'agent' ? 'Agent' : 'User';\n    return `${speaker}: ${t.message}`;\n  })\n  .join('\\n\\n');\n\n// --------------------\n// 2. Extract phone number (if available)\n// --------------------\nconst phoneCall =\n  payload?.data?.metadata?.phone_call?.from ||\n  payload?.data?.metadata?.phone_call ||\n  null;\n\n// --------------------\n// 3. Final structured output\n// --------------------\nreturn [\n  {\n    json: {\n      DATA: {\n        transcript_data: transcript,\n        client_phone_call: phoneCall\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        672
+      ],
+      "id": "74ddc5a9-d96c-46b5-90de-8d376c076977",
+      "name": "Extract the phone number and transcripts data"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Extract booking information from the transcript below.\n\nTranscript:\n{{ $json.DATA.transcript_data }}\n\nCurrent date:\n{{ $now }}\n\nClient phone number (if available):\n{{ $json.DATA.Patient_phone_call }}\n\nOUTPUT REQUIREMENTS:\n- Date format: YYYY-MM-DD\n- Time format: hh:mm AM/PM\n\nReturn ONLY valid JSON with these keys:\nName\nMobile_number\nDate\nTime\n",
+        "options": {
+          "systemMessage": "=You are a strict JSON-only data extraction and normalization engine.\n\nYour responsibilities:\n1) Extract booking details from the transcript.\n2) Normalize and convert all extracted values into ENGLISH.\n3) Enforce strict date and time formatting.\n\nFORMAT RULES (NON-NEGOTIABLE):\n- Date MUST be in YYYY-MM-DD format.\n- Time MUST be in hh:mm AM/PM (12-hour format).\n\nSTRICT RULES:\n1. Output ONLY raw JSON.\n2. Do NOT include markdown, backticks, comments, or explanations.\n3. Always include ALL required fields.\n4. If a value is missing or not clearly stated, return null.\n5. Do NOT add extra fields.\n6. Do NOT guess, assume, or infer missing data.\n7. Do NOT paraphrase meaning — only translate language.\n8. Time MUST be normalized to 12-hour format (hh:mm AM/PM).\n9. All output values MUST be in ENGLISH, regardless of transcript language.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        672
+      ],
+      "id": "3bc08dbf-9422-4a93-8c30-fcd8283314e8",
+      "name": "Data Extraction agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        432,
+        896
+      ],
+      "id": "55e58625-0923-45eb-8987-09878d647965",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "KLD2DGqRG2M5NpG6",
+          "name": "OpenAi account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1i58eQQouAl9XtXs130R8QmtuZTnwyljhTfKnrEJ5V2M",
+          "mode": "list",
+          "cachedResultName": "check_the appointment_sheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1i58eQQouAl9XtXs130R8QmtuZTnwyljhTfKnrEJ5V2M/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1XzwFuizU-r3tFot9fb9c64YQD7RKX9sTGHr9m0LJLK8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $json.date }}",
+            "Time": "={{$json.Time}}",
+            "Name": "={{ $json.Name }}",
+            "Mobile_number": "={{ $json.Mobile_number }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Mobile_number",
+              "displayName": "Mobile_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1072,
+        672
+      ],
+      "id": "5c791719-241b-4ad2-850f-c05a129b5d03",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CnQo7XuWDUHvIpHI",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// STEP 1 — Get AI agent output safely from any format\nlet raw = $json.output \n         ?? $json[0]?.output \n         ?? $json.data \n         ?? $json.result \n         ?? \"\";\n\n// STEP 2 — First parsing attempt\nlet parsed;\ntry {\n  parsed = typeof raw === \"string\" ? JSON.parse(raw) : raw;\n} catch (e) {\n  parsed = [];\n}\n\n// STEP 3 — Second parsing attempt (because AI returns double-encoded JSON)\nlet appointments;\ntry {\n  appointments = typeof parsed === \"string\" ? JSON.parse(parsed) : parsed;\n} catch (e) {\n  appointments = [];\n}\n\n// Ensure it's always an array\nif (!Array.isArray(appointments)) {\n  appointments = [appointments];\n}\n\n// STEP 4 — Normalize each appointment\nconst cleaned = appointments.map(a => ({\n  Name: a.Name ?? \"\",\n  Time: a.Time ?? \"\",\n  date: a.Date ?? a.date ?? \"\",\n  Mobile_number: a.Mobile_number ?? \"\"\n}));\n\n// Final output → multiple rows for Google Sheets\nreturn cleaned.map(item => ({ json: item }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        832,
+        672
+      ],
+      "id": "be419a12-f7f3-4c85-b465-8a09cd384662",
+      "name": "Structured the final output"
+    },
+    {
+      "parameters": {
+        "url": "https://maps.googleapis.com/maps/api/distancematrix/json",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "origins",
+              "value": "={{ $json.body.client_location_address }}"
+            },
+            {
+              "name": "destinations",
+              "value": "={{ $json.body.service_center_address }}"
+            },
+            {
+              "name": "units",
+              "value": "metric"
+            },
+            {
+              "name": "key",
+              "value": "AIzaSyBATWVdQDZR7O3qty_Ky9q0ZWA5EagHG3k"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        240,
+        1168
+      ],
+      "id": "efc14c95-57d4-43dc-8a52-31661ce57ad5",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fcc8e149-683a-48dc-bf47-ea6fa5c39e92",
+              "leftValue": "={{ $json.rows[0].elements[0].distance.text }}",
+              "rightValue": "3 km",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        496,
+        1168
+      ],
+      "id": "1be4469d-6639-4d17-8e1a-4d7f77681850",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"output\": \"free_service\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        912,
+        1008
+      ],
+      "id": "4e1b94eb-e424-4d0b-b7c0-144d43178dd3",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get distance in meters from Google API response\nconst element = items[0].json.rows[0].elements[0];\n\nif (element.status !== 'OK') {\n  return [{\n    json: {\n      error: 'Distance calculation failed',\n      status: element.status\n    }\n  }];\n}\n\n// Convert meters to kilometers\nconst distanceKm = element.distance.value / 1000;\n\n// Rate per KM\nconst ratePerKm = 10;\n\n// Calculate total amount\nconst totalAmount = distanceKm * ratePerKm;\n\nreturn [{\n  json: {\n    origin: items[0].json.origin_addresses[0],\n    destination: items[0].json.destination_addresses[0],\n    distance_km: distanceKm.toFixed(2),\n    duration: element.duration.text,\n    rate_per_km: ratePerKm,\n    total_amount_rupees: Math.round(totalAmount)\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        816,
+        1344
+      ],
+      "id": "8fc4b3a2-5732-4f9b-ae70-2ed45fdc3c50",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"output\": \"Paid_charge\",\n  \"Amount_of_pay\": \"{{ $json.total_amount_rupees }}\"\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1056,
+        1344
+      ],
+      "id": "f2ae8247-1c6c-4822-a468-4142a5e78004",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "7b9ebee8-12fe-46e2-b40f-6877b647875c",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -880,
+        400
+      ],
+      "id": "3af40e1b-09ff-4d5c-98e1-c8bb6ead89fa",
+      "name": "Webhook1",
+      "webhookId": "7b9ebee8-12fe-46e2-b40f-6877b647875c"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "f86819e6-c8ff-4493-92f7-f8d1ed4a7526",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -1136,
+        672
+      ],
+      "id": "2330b18d-7315-4e53-9528-3863ab1ec516",
+      "name": "Webhook",
+      "webhookId": "f86819e6-c8ff-4493-92f7-f8d1ed4a7526",
+      "disabled": true
+    }
+  ],
+  "pinData": {
+    "Get many database pages": [
+      {
+        "json": {
+          "id": "2dbab0d3-19c1-803b-b02f-d066dba72df2",
+          "name": "Neeshi Patel",
+          "url": "https://www.notion.so/Neeshi-Patel-2dbab0d319c1803bb02fd066dba72df2",
+          "property_email": "neeshipatel1402@gmail.com",
+          "property_car_model": "MX1",
+          "property_car_name": "Maruti Swift ",
+          "property_phone": "2345637388",
+          "property_car_plate_number": "GJ11MJ2187",
+          "property_full_name": "Neeshi Patel"
+        }
+      }
+    ],
+    "HTTP Request": [
+      {
+        "json": {
+          "destination_addresses": [
+            "Pune Junction railway station, Agarkar Nagar, Pune, Maharashtra 411001, India"
+          ],
+          "origin_addresses": [
+            "Apollo Bandar, Colaba, Mumbai, Maharashtra, India"
+          ],
+          "rows": [
+            {
+              "elements": [
+                {
+                  "distance": {
+                    "text": "158 km",
+                    "value": 157558
+                  },
+                  "duration": {
+                    "text": "3 hours 12 mins",
+                    "value": 11496
+                  },
+                  "status": "OK"
+                }
+              ]
+            }
+          ],
+          "status": "OK"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get many database pages",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Extract the phone number and transcripts data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many database pages": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Positive Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "NegativeRespond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Positive Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Negative Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract the phone number and transcripts data": {
+      "main": [
+        [
+          {
+            "node": "Data Extraction agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Data Extraction agent": {
+      "main": [
+        [
+          {
+            "node": "Structured the final output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Data Extraction agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured the final output": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "4013709a-c880-43a8-bda4-cb6ebf2dab11",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "b1c502330820596770697956ea12b637bb035f47955bfca7f521970ac25d4709"
+  },
+  "id": "uEw9V5PX1xQCrBt3",
+  "tags": []
+}
